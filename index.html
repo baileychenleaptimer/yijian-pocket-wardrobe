@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="referrer" content="no-referrer" />
+    <title>衣间 · 随身衣橱</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./garment_shapes.js"></script>
+    <script defer src="./vision.js"></script>
+    <script defer src="./stylist.js"></script>
+    <script defer src="./store.js"></script>
+    <script defer src="./pocket.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="mast">
+        <div class="wordmark" aria-label="YIJIAN 衣间">
+          <strong>YIJIAN<span>.</span></strong
+          ><b>衣间</b>
+        </div>
+        <a class="closet-link" href="#closet" hidden
+          >我的衣橱 <span aria-hidden="true">↘</span></a
+        >
+      </div>
+    </header>
+    <main>
+      <section id="connection" role="status">
+        <h1 id="connection-title">正在打开随身衣橱</h1>
+        <p id="connection-copy">正在读取这部设备上保存的衣服。</p>
+        <button class="outline" id="reconnect" hidden>重新打开</button>
+      </section>
+      <div id="workspace" hidden>
+        <section class="capture-station" aria-label="手机拍搭">
+          <div class="hero">
+            <div class="hero-copy">
+              <h1>拍衣<br />即搭<span>。</span></h1>
+              <p>拍下手边的一件衣服，<br />从你的衣橱搭出一套。</p>
+            </div>
+            <figure>
+              <img
+                id="scene-photo"
+                src="./assets/runway-work.webp"
+                alt="西装工作造型示例"
+              />
+              <figcaption id="scene-caption">工作 · 造型参考</figcaption>
+            </figure>
+          </div>
+          <div class="capture-body">
+            <div class="section-title"><h2>穿去哪里</h2></div>
+            <div id="scenes" class="scenes" role="group" aria-label="穿搭场景">
+              <button type="button" data-scene="work" aria-pressed="true">
+                工作
+              </button>
+              <button type="button" data-scene="travel" aria-pressed="false">
+                旅行
+              </button>
+              <button type="button" data-scene="leisure" aria-pressed="false">
+                休闲
+              </button>
+              <button type="button" data-scene="home" aria-pressed="false">
+                家庭
+              </button>
+            </div>
+            <div class="capture-actions">
+              <label class="file-button primary"
+                ><svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 7h4l2-3h6l2 3h4v13H3z" />
+                  <circle cx="12" cy="13" r="4" /></svg
+                ><span>拍一件衣服</span
+                ><input
+                  id="camera"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  aria-label="拍一件衣服"
+              /></label>
+              <label class="file-button outline"
+                ><svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="1" />
+                  <path d="m3 17 6-6 4 4 3-3 5 5" />
+                  <circle cx="15" cy="9" r="1" /></svg
+                ><span>从相册选</span
+                ><input
+                  id="album"
+                  type="file"
+                  accept="image/*,.heic,.heif"
+                  aria-label="从相册选"
+              /></label>
+            </div>
+            <label class="review-first"
+              ><input type="checkbox" id="manual" />保存前先核对</label
+            >
+            <p class="caption">
+              默认识别后自动入橱并搭配。每张拍一件，让整件衣物入镜。
+            </p>
+          </div>
+        </section>
+
+        <div id="notice" role="status" aria-live="polite" hidden>
+          <span id="notice-text"></span
+          ><button id="retry" class="text-button" hidden>重试</button>
+        </div>
+
+        <section
+          id="review"
+          class="section-block"
+          aria-labelledby="review-title"
+          hidden
+        >
+          <div class="section-title">
+            <h2 id="review-title">核对这件衣服</h2>
+            <button id="discard" class="text-button">取消</button>
+          </div>
+          <p class="caption" id="review-note"></p>
+          <form id="confirm-form">
+            <div class="review-grid">
+              <div class="review-image">
+                <img id="garment-preview" alt="刚选的衣物" />
+              </div>
+              <div class="review-fields">
+                <label
+                  >名称<input id="garment-name" maxlength="50" required
+                /></label>
+                <label
+                  >品类<select id="garment-category" required></select
+                ></label>
+                <label>主色<select id="garment-color" required></select></label>
+              </div>
+            </div>
+            <label class="review-first" id="cut-control"
+              ><input id="use-cut" type="checkbox" checked />使用抠图</label
+            >
+            <button type="submit" class="primary full" id="confirm">
+              用这件搭配 <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+        </section>
+
+        <section
+          id="outfit"
+          class="section-block"
+          aria-labelledby="look-title"
+          hidden
+        >
+          <div class="section-title">
+            <h2 id="look-title">这次的搭配</h2>
+            <span id="look-scene" class="section-meta"></span>
+          </div>
+          <div id="look-items" class="pieces"></div>
+          <p class="gap" id="look-gap" hidden></p>
+          <p class="reply" id="look-reply"></p>
+          <details id="alternatives" hidden>
+            <summary>销售推荐的搭配备选</summary>
+            <div id="alternate-items" class="pieces"></div>
+          </details>
+          <label class="file-button outline next-camera"
+            >再拍一件 <span aria-hidden="true">↗</span
+            ><input
+              id="next-camera"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              aria-label="再拍一件衣服"
+          /></label>
+        </section>
+
+        <section class="section-block" aria-labelledby="chat-title">
+          <div class="section-title"><h2 id="chat-title">跟搭配师说</h2></div>
+          <form id="chat-form" class="chat-form">
+            <label for="message" class="sr-only">描述你的穿搭需求</label>
+            <textarea
+              maxlength="700"
+              id="message"
+              placeholder="比如，明天见客户，要走很多路。"
+              rows="2"
+              required
+            ></textarea>
+            <button class="primary send" type="submit">
+              帮我搭 <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+        </section>
+
+        <section
+          id="closet"
+          class="section-block"
+          aria-labelledby="closet-title"
+        >
+          <div class="section-title">
+            <h2 id="closet-title">我的衣橱</h2>
+            <span class="section-meta" id="closet-count"></span>
+          </div>
+          <p class="caption" id="closet-note"></p>
+          <div id="closet-items" class="pieces"></div>
+          <details id="manage" class="pocket-profile" hidden>
+            <summary>移除衣物</summary>
+            <form id="remove-form">
+              <label>选择单品<select id="remove-id"></select></label>
+              <button class="outline" type="submit">移出衣橱</button>
+            </form>
+          </details>
+        </section>
+      </div>
+      <details id="preferences" class="pocket-profile">
+        <summary>我的穿衣档案</summary>
+        <form id="prefs">
+          <label
+            >身高（厘米）<input
+              name="height"
+              type="number"
+              min="35"
+              max="280"
+              step=".1"
+              placeholder="选填"
+          /></label>
+          <label
+            >体重（公斤）<input
+              name="weight"
+              type="number"
+              min="5"
+              max="450"
+              step=".1"
+              placeholder="选填"
+          /></label>
+          <label
+            >穿衣偏好<input
+              name="notes"
+              maxlength="200"
+              placeholder="例如，通勤要走很多路，喜欢宽松"
+          /></label>
+          <label
+            >想避开的单品或颜色<input
+              name="avoid"
+              maxlength="200"
+              placeholder="例如，高跟鞋、红色"
+          /></label>
+          <button class="outline" type="submit">保存档案</button
+          ><span id="prefs-feedback" role="status"></span>
+        </form>
+      </details>
+      <footer class="local-note">
+        照片和档案保存在当前浏览器。再次打开同一链接，就能继续用这个衣橱。
+      </footer>
+    </main>
+  </body>
+</html>
